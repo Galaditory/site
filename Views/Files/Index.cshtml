@@ -1,0 +1,107 @@
+@model IEnumerable<CloudStorageNet.Models.FileRecord>
+@{
+    ViewData["Title"] = "Мої файли";
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card card-soft p-4 mb-4">
+            <h4 class="mb-3">Завантажити файл</h4>
+            <form method="post" enctype="multipart/form-data" action="/Files/Upload">
+                <div class="mb-3">
+                    <input type="file" name="file" class="form-control" />
+                    <div class="form-text text-muted">
+                        Обмеження ~1GB (можна змінити в налаштуваннях).
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    Завантажити
+                </button>
+            </form>
+        </div>
+
+        <div class="card card-soft p-3 small text-muted">
+            <div class="fw-semibold mb-2">Підказка</div>
+            <ul class="mb-0 ps-3">
+                <li>Кнопка <b>Public</b> робить файл доступним за посиланням.</li>
+                <li>Публічні файли видно на сторінці “Публічні файли”.</li>
+                <li>Видалення прибирає файл з диска і бази даних.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card card-soft p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Список файлів</h4>
+                <a class="btn btn-outline-light btn-sm" href="/Files/PublicFiles">Публічні файли</a>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <p class="text-muted mb-0">Поки що немає жодного файлу. Завантаж перший!</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle table-dark-custom">
+                        <thead>
+                            <tr>
+                                <th>Назва</th>
+                                <th style="width: 120px;">Розмір</th>
+                                <th style="width: 190px;">Дії</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var f in Model)
+                        {
+                            var sizeKb = f.Size / 1024.0;
+                            string sizeText = sizeKb < 1024
+                                ? $"{sizeKb:F1} KB"
+                                : $"{sizeKb / 1024.0:F2} MB";
+
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@f.OriginalName</div>
+                                    <div class="small text-muted">
+                                        @f.UploadedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                        @if (f.IsPublic && !string.IsNullOrEmpty(f.PublicToken))
+                                        {
+                                            <span class="badge bg-success bg-opacity-75 ms-2 badge-pill">Public</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>@sizeText</td>
+                                <td>
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        <a class="btn btn-outline-light btn-sm"
+                                           href="/Files/Download/@f.Id">Скачати</a>
+
+                                        <form method="post" action="/Files/Delete/@f.Id">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                Видалити
+                                            </button>
+                                        </form>
+
+                                        <form method="post" action="/Files/MakePublic/@f.Id">
+                                            <button type="submit" class="btn btn-outline-info btn-sm">
+                                                @(f.IsPublic ? "Зробити приватним" : "Зробити публічним")
+                                            </button>
+                                        </form>
+
+                                        @if (f.IsPublic && !string.IsNullOrEmpty(f.PublicToken))
+                                        {
+                                            <a class="btn btn-outline-success btn-sm"
+                                               href="/Files/Public/@f.PublicToken">Посилання</a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

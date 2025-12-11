@@ -1,0 +1,76 @@
+@model List<CloudStorageNet.Models.PublicFile>
+@{
+    ViewData["Title"] = "My public files";
+    var friends = ViewBag.Friends as List<CloudStorageNet.Models.User> ?? new List<CloudStorageNet.Models.User>();
+}
+
+<h2>My public files</h2>
+
+<h3>Upload new public file</h3>
+
+<form asp-action="Upload" method="post" enctype="multipart/form-data">
+    <div class="mb-3">
+        <label class="form-label">File</label>
+        <input type="file" name="file" class="form-control" />
+    </div>
+
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" value="true" id="visibleToAllFriends" name="visibleToAllFriends" checked />
+        <label class="form-check-label" for="visibleToAllFriends">
+            Visible to all friends
+        </label>
+    </div>
+
+    <div class="mb-3">
+        <p>If NOT visible to all friends, select specific friends:</p>
+        @foreach (var fr in friends)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="friendIds" value="@fr.Id" id="friend_@fr.Id" />
+                <label class="form-check-label" for="friend_@fr.Id">
+                    @fr.UserName
+                </label>
+            </div>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Upload</button>
+</form>
+
+<hr />
+
+<h3>Your shared files</h3>
+
+@if (!Model.Any())
+{
+    <p>You have no public files yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+        <tr>
+            <th>File</th>
+            <th>Visible to</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var f in Model)
+        {
+            <tr>
+                <td>@f.OriginalFileName</td>
+                <td>
+                    @if (f.VisibleToAllFriends)
+                    {
+                        <span>All friends</span>
+                    }
+                    else
+                    {
+                        <span>Specific friends (@f.SharedWith.Count)</span>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

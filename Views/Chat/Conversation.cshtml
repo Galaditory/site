@@ -1,0 +1,113 @@
+@model List<CloudStorageNet.Models.Chat.ChatMessage>
+
+@{
+    Layout = "_Layout"; // keep your layout, or remove this if you do not use layout
+    string currentUserId = (string)ViewBag.CurrentUserId;
+    int conversationId = (int)ViewBag.ConversationId;
+}
+
+<style>
+    .chat-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .message {
+        padding: 10px;
+        margin: 5px 0;
+        border-radius: 6px;
+        max-width: 75%;
+        display: inline-block;
+        clear: both;
+    }
+
+    .mine {
+        background: #cce5ff;
+        margin-left: auto;
+        text-align: right;
+    }
+
+    .theirs {
+        background: #e2e2e2;
+        margin-right: auto;
+        text-align: left;
+    }
+
+    .meta {
+        font-size: 12px;
+        opacity: 0.7;
+    }
+
+    #messageInput {
+        width: 80%;
+        padding: 8px;
+    }
+
+    #sendBtn {
+        padding: 8px 12px;
+        cursor: pointer;
+    }
+</style>
+
+<div class="chat-container">
+
+    <h2>Chat</h2>
+
+    <div id="messagesList">
+        @foreach (var msg in Model)
+        {
+            bool isMine = msg.UserId == currentUserId;
+
+            <div class="message @(isMine ? "mine" : "theirs")">
+                <div class="meta">
+                    @msg.User.UserName  
+                    <span>@msg.SentAt.ToLocalTime()</span>
+                </div>
+                <div>@msg.Text</div>
+            </div>
+        }
+    </div>
+
+    <hr />
+
+    <div>
+        <input type="text" id="messageInput" placeholder="Type a message..." />
+        <button id="sendBtn">Send</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+<script>
+    const conversationId = @conversationId;
+
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/chathub?conversationId=" + conversationId)
+        .build();
+
+    connection.on("ReceiveMessage", function (data) {
+        const isMine = data.userId === "@currentUserId";
+        const wrapper = document.createElement("div");
+        wrapper.className = "message " + (isMine ? "mine" : "theirs");
+
+        wrapper.innerHTML = `
+            <div class="meta">
+                ${data.userName}
+                <span>${data.sentAt}</span>
+            </div>
+            <div>${data.text}</div>
+        `;
+
+        document.getElementById("messagesList").appendChild(wrapper);
+    });
+
+    document.getElementById("sendBtn").addEventListener("click", function () {
+        const msg = document.getElementById("messageInput").value;
+        if (msg.trim().length === 0) return;
+
+        connection.invoke("SendMessage", conversationId, msg);
+        document.getElementById("messageInput").value = "";
+    });
+
+    connection.start().catch(err => console.error(err));
+</script>

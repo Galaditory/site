@@ -1,0 +1,29 @@
+@model CloudStorageNet.Models.FileRecord
+@{
+    ViewData["Title"] = "Публічний файл";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card card-soft p-4">
+            <h4 class="mb-3">Публічний файл</h4>
+
+            <div class="mb-3">
+                <div class="fw-semibold">@Model.OriginalName</div>
+                <div class="small text-muted">
+                    Розмір: @(Model.Size / 1024.0 < 1024 ? $"{Model.Size / 1024.0:F1} KB" : $"{Model.Size / 1024.0 / 1024.0:F2} MB")<br />
+                    Завантажено: @Model.UploadedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a class="btn btn-primary flex-grow-1" href="/Files/PublicDownload/@Model.PublicToken">
+                    Скачати
+                </a>
+                <a class="btn btn-outline-light" href="/Files/PublicFiles">
+                    До списку
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

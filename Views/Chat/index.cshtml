@@ -1,0 +1,33 @@
+@model List<CloudStorageNet.Models.User>
+
+@{
+    ViewData["Title"] = "Чат";
+}
+
+<h2 class="mb-3">Чат</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">
+        Поки що немає інших користувачів. Створи ще один акаунт і зайди під ним.
+    </p>
+}
+else
+{
+    <p class="text-muted">Оберіть користувача, щоб почати приватний чат.</p>
+
+    <ul class="list-group">
+        @foreach (var u in Model)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>@u.UserName</span>
+
+                <!-- IMPORTANT: explicit href instead of asp-controller/asp-action -->
+                <a href="@Url.Action("WithUser", "Chat", new { friendUserId = u.Id })"
+                   class="btn btn-sm btn-primary">
+                    Відкрити чат
+                </a>
+            </li>
+        }
+    </ul>
+}

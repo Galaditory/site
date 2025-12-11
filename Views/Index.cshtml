@@ -1,0 +1,85 @@
+@model CloudStorageNet.Controllers.FriendsViewModel
+
+@{
+    ViewData["Title"] = "Friends";
+}
+
+<h2>Friends</h2>
+
+<h3>Your friends</h3>
+@if (!Model.Friends.Any())
+{
+    <p>You have no friends yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var f in Model.Friends)
+        {
+            <li>
+                @f.Friend.UserName
+                <form asp-action="RemoveFriend" method="post" style="display:inline">
+                    <input type="hidden" name="friendId" value="@f.FriendId" />
+                    <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+
+<hr />
+
+<h3>Incoming friend requests</h3>
+@if (!Model.IncomingRequests.Any())
+{
+    <p>No incoming requests.</p>
+}
+else
+{
+    <ul>
+        @foreach (var r in Model.IncomingRequests)
+        {
+            <li>
+                @r.FromUser.UserName
+                <form asp-action="Accept" method="post" style="display:inline">
+                    <input type="hidden" name="requestId" value="@r.Id" />
+                    <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                </form>
+                <form asp-action="Decline" method="post" style="display:inline">
+                    <input type="hidden" name="requestId" value="@r.Id" />
+                    <button type="submit" class="btn btn-sm btn-secondary">Decline</button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+
+<hr />
+
+<h3>Outgoing friend requests</h3>
+@if (!Model.OutgoingRequests.Any())
+{
+    <p>No outgoing requests.</p>
+}
+else
+{
+    <ul>
+        @foreach (var r in Model.OutgoingRequests)
+        {
+            <li>
+                To: @r.ToUser.UserName (pending)
+            </li>
+        }
+    </ul>
+}
+
+<hr />
+
+<h3>Send new friend request</h3>
+<form asp-action="SendRequest" method="post">
+    <div class="mb-3">
+        <label for="toUserId" class="form-label">User ID / GUID</label>
+        <input type="text" class="form-control" id="toUserId" name="toUserId" />
+    </div>
+    <button type="submit" class="btn btn-primary">Send</button>
+</form>

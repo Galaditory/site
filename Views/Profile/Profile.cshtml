@@ -1,0 +1,20 @@
+@model CloudStorageNet.Models.User
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<h2>My Profile</h2>
+
+<div>
+    <p><strong>Username:</strong> @Model.UserName</p>
+    <p><strong>Display name:</strong> @Model.DisplayName</p>
+    <p><strong>Bio:</strong> @Model.Bio</p>
+
+    @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
+    {
+        <p><img src="@Model.AvatarUrl" alt="Avatar" style="max-width:150px;border-radius:50%;" /></p>
+    }
+
+    <a asp-action="Edit" class="btn btn-primary">Edit profile</a>
+</div>

@@ -1,0 +1,38 @@
+@model List<CloudStorageNet.Models.PublicFile>
+
+@{
+    ViewData["Title"] = "Friends' public files";
+}
+
+<h2>Friends' public files</h2>
+
+@if (!Model.Any())
+{
+    <p>No files available from your friends.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Owner</th>
+            <th>File</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var f in Model)
+        {
+            <tr>
+                <td>@f.Owner.UserName</td>
+                <td>@f.OriginalFileName</td>
+                <td>
+                    <a asp-action="Download" asp-route-id="@f.Id" class="btn btn-sm btn-primary">
+                        Download
+                    </a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
